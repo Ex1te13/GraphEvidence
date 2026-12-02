@@ -1,0 +1,97 @@
+:root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #243047; }
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 14px; }
+.workspace { border: 1px solid #D3DBE8; border-radius: 12px; overflow: hidden; background: #F5F7FB; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; background: white; border-bottom: 1px solid #E2E7F0; }
+.controls { display: flex; align-items: center; gap: 4px; }
+button { border: 1px solid transparent; background: transparent; color: #44536B; border-radius: 6px; font: inherit; padding: 7px 10px; cursor: pointer; min-height: 34px; }
+button:hover { background: #EDF2FC; color: #2457D6; }
+button[aria-pressed="true"] { background: #E9EFFC; color: #1D49B7; border-color: #BDCFF5; }
+button:focus-visible { outline: 3px solid #2457D6; outline-offset: 1px; }
+#plus, #minus { width: 34px; padding: 3px; font-size: 22px; }
+#scale { min-width: 48px; text-align: center; color: #5C687B; font-size: 12px; font-variant-numeric: tabular-nums; }
+#fit { margin-left: 8px; border-left-color: #E2E7F0; }
+#graph { width: 100%; height: 540px; display: block; touch-action: none; cursor: grab; }
+#graph.dragging { cursor: grabbing; }
+.edge { cursor: pointer; outline: none; }
+.edge-path { stroke: #71829A; stroke-width: 1.6; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.edge.selected .edge-path, .edge:hover .edge-path, .edge:focus-visible .edge-path { stroke: #2457D6; stroke-width: 2.2; marker-end: url(#active); }
+.edge-label { visibility: hidden; }
+.edge.detail .edge-label, .show-labels .edge-label, .edge.selected .edge-label, .edge:hover .edge-label, .edge:focus-visible .edge-label { visibility: visible; }
+.edge-label rect { fill: #F5F7FB; stroke: none; }
+.edge-label text { fill: #44536B; font-size: 12px; }
+.edge.selected .edge-label rect { fill: #2457D6; stroke: #2457D6; }
+.edge.selected .edge-label text { fill: #FFFFFF; }
+.node { cursor: move; outline: none; }
+.node .surface { fill: #FFFFFF; stroke: #BAC5D5; stroke-width: 1.2; }
+.node.related .surface { fill: #F6F9FF; stroke: #2457D6; stroke-width: 2; }
+.node:hover .surface, .node:focus-visible .surface { stroke: #2457D6; stroke-width: 2; }
+.node text, .node .icon { pointer-events: none; }
+.node .kind { font-size: 11px; font-weight: 600; }
+.node .name { font-size: 16px; font-weight: 600; fill: #243047; }
+.node .icon { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.footer { display: flex; justify-content: space-between; gap: 20px; padding: 11px 16px; background: white; border-top: 1px solid #E2E7F0; color: #5C687B; font-size: 12px; }
+#status { overflow-wrap: anywhere; }
+.legend { flex-shrink: 0; display: flex; align-items: center; gap: 7px; }
+.legend i { display: inline-block; width: 23px; border-top: 2px dashed #8996AB; }
+.causal-legend i { border-top-style: solid; border-color: #8996AB; }
+.hypothesis-legend i { border-top-style: dashed; border-color: #9A4B16; }
+.hint { color: #5C687B; font-size: 12px; margin: 8px 2px 0; }
+@media(max-width:600px) {
+  #graph { height: 440px; }
+  .toolbar { padding: 8px; flex-wrap: wrap; }
+  button { padding: 7px; }
+  .footer { gap: 8px; padding: 10px; }
+}
+
+
+.node .description { font-size: 12px; fill: #52627B; }
+
+.node.inspectable { cursor: pointer; }
+[hidden] { display: none !important; }
+
+
+.group-region { pointer-events: none; }
+.group-surface { fill: #EAF0F8; fill-opacity: .38; stroke: #CFD9E7; stroke-width: 1; }
+.group-title { font-size: 14px; font-weight: 500; fill: #63738B; }
+.group-description { font-size: 12px; fill: #52627B; }
+.group-link-label { font-size: 11px; fill: #2457D6; paint-order: stroke; stroke: white; stroke-width: 5px; }
+
+/* Keep the chronological spine readable while every supporting edge stays present. */
+.reading-mode .edge:not(.sequence) .edge-path { stroke:#71829A; stroke-width:1.6; }
+.reading-mode .edge .edge-label { visibility:hidden; }
+.reading-mode.show-labels .edge .edge-label,
+.reading-mode .edge.connected .edge-label,
+.reading-mode .edge.selected .edge-label,
+.reading-mode .edge:hover .edge-label,
+.reading-mode .edge:focus-visible .edge-label { visibility:visible; }
+.reading-mode .edge.connected .edge-path { stroke:#2457D6; stroke-width:2.2; marker-end:url(#active); }
+.reading-mode .edge.muted { opacity:.12; }
+.reading-mode .node.muted { opacity:.35; }
+
+.time-note { font-size: 10px; fill: #68758B; }
+
+.edge.explanation .edge-path,
+.reading-mode .edge.explanation .edge-path {
+  stroke: #79529B;
+  marker-end: url(#explanation);
+}
+.edge.explanation:is(:hover, :focus-visible, .selected, .connected) .edge-path,
+.reading-mode .edge.explanation:is(:hover, :focus-visible, .selected, .connected) .edge-path {
+  stroke: #2457D6;
+  marker-end: url(#active);
+}
+
+#graph { user-select: none; -webkit-user-select: none; }
+
+/* Основание связи: сплошная тёмная — описано в источнике, сплошная фиолетовая —
+   вывод по источнику, тонкая светлая — основание не указано, пунктир — гипотеза. */
+.legends { display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end; }
+.analysis-legend i { border-top-style: solid; border-color: #79529B; }
+.unspecified-legend i { border-top-style: solid; border-top-width: 1px; border-color: #B7C1D0; }
+.edge.basis-analysis .edge-path, .reading-mode .edge.basis-analysis:not(.sequence) .edge-path { stroke: #79529B; }
+.edge.basis-unspecified .edge-path, .reading-mode .edge.basis-unspecified:not(.sequence) .edge-path { stroke: #B7C1D0; stroke-width: 1.2; }
+.edge.basis-analysis.selected .edge-path, .reading-mode .edge.basis-analysis.connected .edge-path,
+.edge.basis-unspecified.selected .edge-path, .reading-mode .edge.basis-unspecified.connected .edge-path { stroke: #2457D6; stroke-width: 2.2; }
+#clear { margin-left: 8px; background: #E9EFFC; color: #1D49B7; border-color: #BDCFF5; }
+#clear:hover { background: #DCE6FB; }

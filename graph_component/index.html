@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="graph.css">
+</head>
+<body>
+<section class="workspace" aria-label="Поле графа">
+  <div class="toolbar">
+    <div class="controls">
+      <button id="minus" aria-label="Уменьшить граф" title="Уменьшить">−</button>
+      <output id="scale" aria-label="Масштаб">100%</output>
+      <button id="plus" aria-label="Увеличить граф" title="Увеличить">+</button>
+      <button id="fit">Весь граф</button>
+      <button id="reset" title="Вернуть исходное расположение узлов">Сбросить</button>
+      <button id="clear" class="clear" title="Снять выделение (Esc)" hidden>✕ Снять выделение</button>
+    </div>
+    <div class="controls">
+      <button id="export-png" title="Скачать весь граф картинкой PNG">PNG</button>
+      <button id="export-svg" title="Скачать весь граф в векторе SVG">SVG</button>
+      <button id="labels" aria-pressed="true">Все подписи</button>
+    </div>
+  </div>
+  <svg id="graph" class="show-labels" aria-label="Интерактивный граф доказательств">
+    <defs>
+      <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#D7DDE8"/></pattern>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#71829A"/></marker>
+      <marker id="active" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2457D6"/></marker>
+      <marker id="explanation" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#79529B"/></marker>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#dots)"/>
+    <g id="viewport"></g>
+  </svg>
+  <div class="footer">
+    <span id="status" role="status">Выберите вершину или стрелку для проверки основания.</span>
+    <span class="legends">
+      <span id="causal-legend" class="legend causal-legend" hidden><i></i> Описано в источнике</span>
+      <span id="analysis-legend" class="legend analysis-legend" hidden><i></i> Вывод по источнику</span>
+      <span id="unspecified-legend" class="legend unspecified-legend" hidden><i></i> Основание не указано</span>
+      <span id="hypothesis-legend" class="legend hypothesis-legend" hidden><i></i> Гипотеза</span>
+    </span>
+  </div>
+</section>
+
+<script src="geometry.js"></script>
+<script src="graph.js"></script>
+</body>
+</html>

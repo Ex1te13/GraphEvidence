@@ -1,0 +1,17 @@
+# Виртуальное окружение и кэш Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Системные и редакторские файлы
+.DS_Store
+.idea/
+.vscode/
+
+# Локальные резервные копии и секреты Streamlit
+_backup_before_fixes/
+.streamlit/secrets.toml

@@ -1,0 +1,925 @@
+{
+  "title": "Триангуляция: атомарные действия",
+  "description": "Атомарные действия восстановлены из технического отчёта исследователей. Группы показывают крупные этапы; рёбра между действиями описывают технические переходы. Отдельная группа содержит опубликованные следы: записи резервной копии и сетевые соединения. Время известно только у записей резервной копии.",
+  "synthetic": false,
+  "sources": [
+    {
+      "id": "chain",
+      "title": "Operation Triangulation: The last (hardware) mystery",
+      "url": "https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/",
+      "author": "Boris Larin",
+      "published": "2023-12-27"
+    },
+    {
+      "id": "hunt",
+      "title": "How to catch a wild triangle",
+      "url": "https://securelist.com/operation-triangulation-catching-wild-triangle/110916/",
+      "author": "Leonid Bezvershenko, Georgy Kucherin, Igor Kuznetsov, Boris Larin, Valentin Pashkov",
+      "published": "2023-10-26"
+    },
+    {
+      "id": "implant",
+      "title": "Dissecting TriangleDB, a Triangulation spyware implant",
+      "url": "https://securelist.com/triangledb-triangulation-implant/110050/",
+      "author": "Georgy Kucherin, Leonid Bezvershenko, Igor Kuznetsov",
+      "published": "2023-06-21"
+    }
+  ],
+  "groups": [
+    {
+      "id": "delivery",
+      "title": "Доставка и запуск эксплойта",
+      "node_ids": [
+        "attachment_processed",
+        "adjust_rce"
+      ]
+    },
+    {
+      "id": "first_exploit",
+      "title": "JavaScript и ядро",
+      "node_ids": [
+        "rop_chain",
+        "ns_patch",
+        "dollarvm",
+        "memory_rw",
+        "ppl_bypass"
+      ]
+    },
+    {
+      "id": "browser_chain",
+      "title": "Очистка и продолжение атаки: обе ветви, взаимный порядок неизвестен",
+      "node_ids": [
+        "imagent_launch",
+        "imagent_clean",
+        "safari_hidden",
+        "validator_checks",
+        "validator_sends",
+        "validator_reply",
+        "webkit_shellcode",
+        "mach_kernel",
+        "root_privileges",
+        "binary_validator"
+      ]
+    },
+    {
+      "id": "implant",
+      "title": "Имплант TriangleDB",
+      "node_ids": [
+        "binary_download",
+        "triangledb_memory",
+        "triangledb_c2"
+      ]
+    },
+    {
+      "id": "traces",
+      "title": "Следы на устройстве: пример одной резервной копии и трафика",
+      "node_ids": [
+        "trace_imtransfer",
+        "trace_sms_dir",
+        "trace_backupagent",
+        "trace_c2_domains"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "attachment_processed",
+      "type": "event",
+      "label": "Обработано iMessage-вложение",
+      "description": "iMessage · автоматическая обработка вложения",
+      "timestamp": null,
+      "details": {
+        "title": "Обработано iMessage-вложение",
+        "text": "Приложение iMessage без уведомления пользователя обрабатывает вредоносное вложение.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, первый пункт.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "adjust_rce",
+      "type": "event",
+      "label": "ADJUST запускает код",
+      "description": "CVE-2023-41990 · TrueType ADJUST",
+      "timestamp": null,
+      "details": {
+        "title": "ADJUST запускает код",
+        "text": "Вложение использует ошибку в недокументированной инструкции шрифтов TrueType ADJUST, которая есть только в системах Apple (CVE-2023-41990), и выполняет код.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, второй пункт.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "rop_chain",
+      "type": "event",
+      "label": "Запущена цепочка ROP/JOP",
+      "description": "Повторное использование фрагментов кода.",
+      "timestamp": null,
+      "details": {
+        "title": "Запущена цепочка ROP/JOP",
+        "text": "Вложение использует методы ROP/JOP (return/jump-oriented programming): из фрагментов уже существующего кода собирается цепочка для перехода между стадиями эксплойта.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, третий пункт.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ns_patch",
+      "type": "event",
+      "label": "Подготовлен JavaScriptCore",
+      "description": "NSExpression → JavaScriptCore",
+      "timestamp": null,
+      "details": {
+        "title": "Подготовлен JavaScriptCore",
+        "text": "Несколько стадий на NSExpression/NSPredicate изменяют среду JavaScriptCore, чтобы выполнить JavaScript-эксплойт повышения привилегий.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, третий пункт.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dollarvm",
+      "type": "event",
+      "label": "Разрешён вызов системных API",
+      "description": "DollarVM ($vm) · native API",
+      "timestamp": null,
+      "details": {
+        "title": "Разрешён вызов системных API",
+        "text": "Эксплойт использует отладочную функцию JavaScriptCore DollarVM ($vm), чтобы управлять памятью JavaScriptCore и вызывать системные функции (native API).",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, пункты о DollarVM и JS exploit.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "memory_rw",
+      "type": "event",
+      "label": "Открыт доступ к памяти",
+      "description": "vm_map · CVE-2023-32434",
+      "timestamp": null,
+      "details": {
+        "title": "Открыт доступ к памяти",
+        "text": "Целочисленное переполнение (integer overflow) в системных вызовах XNU для отображения памяти (memory mapping) даёт пользовательскому коду чтение и запись всей физической памяти устройства.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, пункт о CVE-2023-32434.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ppl_bypass",
+      "type": "event",
+      "label": "Обойдена защита памяти",
+      "description": "CVE-2023-38606 · PPL / MMIO",
+      "timestamp": null,
+      "details": {
+        "title": "Обойдена защита памяти",
+        "text": "Эксплойт обращается к аппаратным MMIO-регистрам и обходит защиту страниц памяти Page Protection Layer (PPL). Исправление Apple закрывает эту уязвимость под номером CVE-2023-38606.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, пункт о MMIO/PPL.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "imagent_launch",
+      "type": "event",
+      "label": "Запущен процесс IMAgent",
+      "description": "JavaScript → процесс IMAgent",
+      "timestamp": null,
+      "details": {
+        "title": "Запущен процесс IMAgent",
+        "text": "После получения контроля атакующие запускали отдельный системный процесс IMAgent.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, выбор действия (a).",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "imagent_clean",
+      "type": "event",
+      "label": "Внедрён код очистки",
+      "description": "IMAgent · код очистки следов",
+      "timestamp": null,
+      "details": {
+        "title": "Внедрён код очистки",
+        "text": "В запущенный IMAgent внедряется вредоносный код (payload), который удаляет с устройства следы эксплуатации.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, выбор действия (a).",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "safari_hidden",
+      "type": "event",
+      "label": "Safari запущен скрыто",
+      "description": "Safari · страница следующего этапа",
+      "timestamp": null,
+      "details": {
+        "title": "Safari запущен скрыто",
+        "text": "После эксплуатации запускается Safari в невидимом режиме и направляется на веб-страницу со следующим этапом.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, выбор действия (b).",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "validator_checks",
+      "type": "event",
+      "label": "Проверена среда Safari",
+      "description": "JavaScript-валидатор: подходит ли цель",
+      "timestamp": null,
+      "details": {
+        "title": "Проверена среда Safari",
+        "text": "JavaScript-валидатор собрал сведения о браузере жертвы и проверил условия перед запросом следующего этапа. Конкретные поля не обобщаются на все заражённые устройства.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “Catching the JavaScript validator”.",
+            "limitation": "Вывод восстановлен авторами по перехваченному и расшифрованному обмену; это не запись из примера резервной копии."
+          }
+        ]
+      }
+    },
+    {
+      "id": "validator_sends",
+      "type": "event",
+      "label": "Сведения отправлены серверу",
+      "description": "JavaScript-валидатор → сервер управления C2",
+      "timestamp": null,
+      "details": {
+        "title": "Сведения отправлены серверу",
+        "text": "JavaScript-валидатор передал собранные сведения серверу управления (C2). Канал защищён шифрованием на основе пары ключей NaCl.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “Catching the JavaScript validator”: валидатор собирает данные о браузере и отправляет C2; описание NaCl обмена.",
+            "limitation": "Техническая реконструкция авторов, а не запись полного трафика конкретного устройства."
+          }
+        ]
+      }
+    },
+    {
+      "id": "validator_reply",
+      "type": "event",
+      "label": "Получен эксплойт Safari",
+      "description": "C2 → эксплойт CVE-2023-32435",
+      "timestamp": null,
+      "details": {
+        "title": "Получен эксплойт Safari",
+        "text": "После проверки устройство получило следующий этап атаки (payload). Разобрав его, исследователи нашли эксплойт Safari (WebKit) и эксплойт ядра, которые ведут к бинарному валидатору.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “The binary validator and the hint about the attachment”.",
+            "limitation": "Payload получен и проанализирован авторами в ходе расследования; точное время атаки не приводится."
+          }
+        ]
+      }
+    },
+    {
+      "id": "webkit_shellcode",
+      "type": "event",
+      "label": "Safari выполнил шелл-код",
+      "description": "CVE-2023-32435 · Safari shellcode",
+      "timestamp": null,
+      "details": {
+        "title": "Safari выполнил шелл-код",
+        "text": "Эксплойт Safari использует уязвимость CVE-2023-32435 для выполнения шелл-кода.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, пункт о Safari exploit.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mach_kernel",
+      "type": "event",
+      "label": "Запущен Mach-O эксплойт",
+      "description": "CVE-2023-32434 + CVE-2023-38606",
+      "timestamp": null,
+      "details": {
+        "title": "Запущен Mach-O эксплойт",
+        "text": "Шелл-код запускает отдельный эксплойт ядра в виде исполняемого файла Mach-O. Он повторно использует CVE-2023-32434 и CVE-2023-38606 и отличается от JavaScript-эксплойта ядра из первой части цепочки.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, пункт о shellcode/kernel exploit.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "root_privileges",
+      "type": "event",
+      "label": "Получены root-привилегии",
+      "description": "Mach-O эксплойт · права root",
+      "timestamp": null,
+      "details": {
+        "title": "Получены root-привилегии",
+        "text": "Эксплойт ядра Mach-O получает права root на устройстве. После этого запускаются следующие стадии.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "chain",
+            "locator": "Раздел “Operation Triangulation’ attack chain”, последний пункт.",
+            "limitation": "Общая техническая реконструкция исследователей; точные времена для конкретного устройства в публикации не указаны."
+          }
+        ]
+      }
+    },
+    {
+      "id": "binary_download",
+      "type": "event",
+      "label": "Загружен имплант",
+      "description": "Бинарный валидатор получает имплант от C2.",
+      "timestamp": null,
+      "details": {
+        "title": "Загружен имплант",
+        "text": "Бинарный валидатор (binary validator) загружает имплант с сервера управления и активирует его. Обмен зашифрован (RSA и AES), поэтому одного перехваченного трафика недостаточно для расшифровки.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “Getting the implant”.",
+            "limitation": "Техническая функция компонента восстановлена авторами; не привязана к временным отметкам примера из резервной копии."
+          }
+        ]
+      }
+    },
+    {
+      "id": "triangledb_memory",
+      "type": "event",
+      "label": "TriangleDB загружен в память",
+      "description": "TriangleDB · имплант в оперативной памяти",
+      "timestamp": null,
+      "details": {
+        "title": "TriangleDB загружен в память",
+        "text": "TriangleDB развёртывается после получения прав root. Имплант работает только в оперативной памяти: после перезагрузки его следы исчезают, и для повторного заражения нужна новая атака.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "implant",
+            "locator": "Вступление статьи (до раздела “Meet TriangleDB”) и подпись к схеме “The Operation Triangulation infection chain”.",
+            "limitation": "Общая последовательность кампании; конкретный момент установки на отдельном телефоне не указан.",
+            "quote": "It is deployed in memory, meaning that all traces of the implant are lost when the device gets rebooted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "triangledb_c2",
+      "type": "event",
+      "label": "Имплант связался с сервером",
+      "description": "C2 · HTTPS POST · Protobuf · 3DES/RSA",
+      "timestamp": null,
+      "details": {
+        "title": "Имплант связался с сервером",
+        "text": "После запуска имплант обменивается с сервером управления сообщениями в формате Protobuf через HTTPS POST-запросы. Данные шифруются 3DES и RSA; сервер может присылать команды.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "implant",
+            "locator": "Раздел “C2 communications”.",
+            "limitation": "Поведение описано при анализе импланта, а не в журнале конкретного целевого устройства."
+          }
+        ]
+      }
+    },
+    {
+      "id": "binary_validator",
+      "type": "event",
+      "label": "Запущена проверка устройства",
+      "description": "Бинарный валидатор · root · перед загрузкой",
+      "timestamp": null,
+      "details": {
+        "title": "Запущена проверка устройства",
+        "text": "Бинарный валидатор запускается после получения прав root. Он устанавливает защищённый канал с сервером управления и получает имплант.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “The binary validator and the hint about the attachment” и “Getting the implant”.",
+            "limitation": "Реконструированная функция этапа; точное время запуска не опубликовано."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace_imtransfer",
+      "type": "record",
+      "label": "Запись IMTransferAgent",
+      "description": "Учёт трафика · com.apple.datausage.messages",
+      "timestamp": "2022-09-13T10:04:11.890351Z",
+      "details": {
+        "title": "Запись IMTransferAgent",
+        "text": "В записях учёта трафика из резервной копии есть запись процесса IMTransferAgent (служба передачи вложений iMessage). Она стоит прямо перед записью BackupAgent.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “Examining backups”, пример записей учёта трафика.",
+            "limitation": "Пример записей из одной резервной копии, опубликованный авторами. Не доказывает, что каждое действие цепочки произошло на этом же телефоне."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace_sms_dir",
+      "type": "artifact",
+      "label": "Изменён каталог вложений SMS",
+      "description": "MediaDomain · Library/SMS/Attachments/65/05",
+      "timestamp": "2022-09-13T10:04:54Z",
+      "details": {
+        "title": "Изменён каталог вложений SMS",
+        "text": "В манифесте резервной копии каталог вложений SMS изменён незадолго до записи BackupAgent и при этом пуст. Авторы считают это слабым признаком того, что вредоносное вложение было удалено.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “Examining backups”, запись Manifest.",
+            "limitation": "Пример записей из одной резервной копии, опубликованный авторами. Не доказывает, что каждое действие цепочки произошло на этом же телефоне."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace_backupagent",
+      "type": "record",
+      "label": "Запись процесса BackupAgent",
+      "description": "Устаревший процесс, который не должен работать",
+      "timestamp": "2022-09-13T10:05:14.74457Z",
+      "details": {
+        "title": "Запись процесса BackupAgent",
+        "text": "В записях учёта трафика есть процесс BackupAgent. Его исполняемый файл устарел за несколько лет до этого, поэтому в штатной работе iOS он запускаться не должен.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “Examining backups”, пример записей учёта трафика.",
+            "limitation": "Пример записей из одной резервной копии, опубликованный авторами. Не доказывает, что каждое действие цепочки произошло на этом же телефоне."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trace_c2_domains",
+      "type": "artifact",
+      "label": "Соединения с доменами C2",
+      "description": "backuprabbit[.]com, cloudsponcer[.]com и другие",
+      "timestamp": null,
+      "details": {
+        "title": "Соединения с доменами C2",
+        "text": "В сетевом трафике устройство сначала коротко обращается к backuprabbit[.]com после загрузки нескольких килобайт, похожих на вложение. Затем идут более долгие сессии с cloudsponcer[.]com, snoweeanalytics[.]com, topographyupdates[.]com, unlimitedteacup[.]com и virtuallaughing[.]com. После перезагрузки подозрительная активность прекращается.",
+        "basis": "reported",
+        "evidence": [
+          {
+            "source_id": "hunt",
+            "locator": "Раздел “First steps”, наблюдение сетевой активности.",
+            "limitation": "Точное время сессий в статье не приведено; сведения относятся к наблюдению трафика, а не к журналу одного устройства."
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e01",
+      "source": "attachment_processed",
+      "target": "adjust_rce",
+      "action": "Обработка инструкции ADJUST",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункты 1–2.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e02",
+      "source": "adjust_rce",
+      "target": "rop_chain",
+      "action": "RCE передаёт управление ROP/JOP",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункты 2–3.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e03",
+      "source": "rop_chain",
+      "target": "ns_patch",
+      "action": "ROP/JOP запускает NSExpression",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункт о ROP/JOP и NSExpression.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e03b",
+      "source": "ns_patch",
+      "target": "dollarvm",
+      "action": "Подготовлена среда JavaScriptCore",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, третий пункт.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e04",
+      "source": "dollarvm",
+      "target": "memory_rw",
+      "action": "Native API вызывают memory mapping",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункты о DollarVM и CVE-2023-32434.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e05",
+      "source": "memory_rw",
+      "target": "ppl_bypass",
+      "action": "Доступ к MMIO через физическую память",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункты о CVE-2023-32434 и CVE-2023-38606.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e06a",
+      "source": "ppl_bypass",
+      "target": "imagent_launch",
+      "action": "Обход PPL позволяет запустить IMAgent",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, действие (a): launch IMAgent после эксплуатации уязвимостей.",
+          "limitation": "Общая реконструкция цепочки, без временной отметки конкретного устройства."
+        }
+      ]
+    },
+    {
+      "id": "e06b",
+      "source": "ppl_bypass",
+      "target": "safari_hidden",
+      "action": "Обход PPL позволяет запустить Safari",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, действие (b): запуск Safari в invisible mode после эксплуатации уязвимостей.",
+          "limitation": "Общая реконструкция цепочки, без временной отметки конкретного устройства."
+        }
+      ]
+    },
+    {
+      "id": "e07b",
+      "source": "imagent_launch",
+      "target": "imagent_clean",
+      "action": "В процесс внедрён payload очистки",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, выбор действия (a).",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e09",
+      "source": "safari_hidden",
+      "target": "validator_checks",
+      "action": "Страница запускает валидатор",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain” о странице validator; “Catching the JavaScript validator”.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "source": "validator_sends",
+      "target": "validator_reply",
+      "action": "C2 выдаёт следующий этап",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Catching the JavaScript validator”, наблюдение ответа C2 после передачи данных validator.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        },
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункт 10: страница проверяет жертву и при успешной проверке передаёт эксплойт Safari.",
+          "limitation": "Общая реконструкция цепочки; время ответа сервера не опубликовано."
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "source": "validator_reply",
+      "target": "webkit_shellcode",
+      "action": "Получен эксплойт CVE-2023-32435",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, Safari exploit; “The binary validator and the hint about the attachment”.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "source": "webkit_shellcode",
+      "target": "mach_kernel",
+      "action": "Шелл-код запускает Mach-O",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”, пункт о shellcode и kernel exploit.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "source": "mach_kernel",
+      "target": "root_privileges",
+      "action": "Эксплойт повысил привилегии",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”; “The binary validator and the hint about the attachment”.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "source": "binary_validator",
+      "target": "binary_download",
+      "action": "Валидатор запрашивает имплант",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Getting the implant”.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено.",
+          "quote": "The binary validator is the component responsible for downloading and activating the implant payload from the C2 server."
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "source": "binary_download",
+      "target": "triangledb_memory",
+      "action": "Полученный TriangleDB загружен в память",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Getting the implant”.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено."
+        },
+        {
+          "source_id": "implant",
+          "locator": "Вступление статьи и подпись к схеме “The Operation Triangulation infection chain”.",
+          "limitation": "Общая последовательность кампании; момент установки на конкретном телефоне не указан."
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "source": "triangledb_memory",
+      "target": "triangledb_c2",
+      "action": "Имплант устанавливает C2-соединение",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "implant",
+          "locator": "Раздел “C2 communications”.",
+          "limitation": "Переход описан в опубликованной технической реконструкции; точное время этого действия не приведено.",
+          "quote": "Once the implant launches, it starts communicating with the C2 server, using the Protobuf library for exchanging data."
+        }
+      ]
+    },
+    {
+      "id": "validator_send",
+      "source": "validator_checks",
+      "target": "validator_sends",
+      "action": "Результаты проверки отправлены C2",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Catching the JavaScript validator”: валидатор собирает сведения о браузере и отправляет их C2.",
+          "limitation": "Механизм описан по результатам обратной разработки; время действия не опубликовано."
+        }
+      ]
+    },
+    {
+      "id": "e13b",
+      "source": "root_privileges",
+      "target": "binary_validator",
+      "action": "Валидатор запускается с root",
+      "relation": "causal",
+      "basis": "reported",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "chain",
+          "locator": "Раздел “Operation Triangulation’ attack chain”: kernel exploit получает root и выполняет следующие этапы. Дополнительно: “The binary validator and the hint about the attachment”.",
+          "limitation": "Порядок этапов указан авторами; точные времена не опубликованы."
+        }
+      ]
+    },
+    {
+      "id": "ev_imtransfer",
+      "source": "trace_imtransfer",
+      "target": "attachment_processed",
+      "action": "Трафик iMessage перед подозрительной активностью",
+      "basis": "analysis",
+      "timestamp": "2022-09-13T10:04:11.890351Z",
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Examining backups”.",
+          "limitation": "Пример записей из одной резервной копии, опубликованный авторами. Не доказывает, что каждое действие цепочки произошло на этом же телефоне."
+        }
+      ],
+      "relation": "evidence"
+    },
+    {
+      "id": "ev_sms_dir",
+      "source": "trace_sms_dir",
+      "target": "attachment_processed",
+      "action": "Пустой каталог: вложение, вероятно, удалено",
+      "basis": "reported",
+      "timestamp": "2022-09-13T10:04:54Z",
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Examining backups”: второй слабый индикатор.",
+          "limitation": "Пример записей из одной резервной копии, опубликованный авторами. Не доказывает, что каждое действие цепочки произошло на этом же телефоне."
+        }
+      ],
+      "relation": "evidence"
+    },
+    {
+      "id": "ev_backupagent",
+      "source": "trace_backupagent",
+      "target": "binary_validator",
+      "action": "Нетипичный процесс после доставки вложения",
+      "basis": "hypothesis",
+      "timestamp": "2022-09-13T10:05:14.74457Z",
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “Examining backups”.",
+          "limitation": "Гипотеза: авторы считают запуск BackupAgent признаком заражения, но не говорят, какой именно этап работал под этим именем. Связь с бинарным валидатором — наше допущение."
+        }
+      ],
+      "relation": "evidence"
+    },
+    {
+      "id": "ev_c2_domains",
+      "source": "trace_c2_domains",
+      "target": "triangledb_c2",
+      "action": "Долгие сессии с серверами управления",
+      "basis": "analysis",
+      "timestamp": null,
+      "evidence": [
+        {
+          "source_id": "hunt",
+          "locator": "Раздел “First steps”.",
+          "limitation": "Авторы связывают сессии с вредоносной активностью; какие из доменов обслуживали именно имплант TriangleDB, в статье не разделено."
+        }
+      ],
+      "relation": "evidence"
+    }
+  ]
+}
