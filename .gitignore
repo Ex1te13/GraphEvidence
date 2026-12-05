@@ -2,6 +2,7 @@
 .venv/
 venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]
 
 # Jupyter
@@ -9,9 +10,13 @@ __pycache__/
 
 # Системные и редакторские файлы
 .DS_Store
+__MACOSX/
 .idea/
 .vscode/
 
 # Локальные резервные копии и секреты Streamlit
 _backup_before_fixes/
+*_backup/
+*_original_backup/
+*.zip
 .streamlit/secrets.toml

@@ -30,7 +30,7 @@
 
 ## Запуск
 
-Python 3.10–3.13. На Python 3.14 установка `streamlit==1.51.0` пока падает: для его зависимости pyarrow нет готовой сборки.
+Python 3.10 и новее (проверено на 3.10 и 3.14). В `requirements.txt` указано `streamlit>=1.51`, поэтому pip сам подберёт версию Streamlit, совместимую с вашим Python.
 
 ```sh
 python3 -m venv .venv
